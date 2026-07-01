@@ -1,0 +1,4 @@
+# Copy to local.properties and fill in. local.properties is gitignored.
+sdk.dir=/path/to/Android/sdk
+ANTHROPIC_API_KEY=your_key_here
+OPENAI_API_KEY=your_key_here

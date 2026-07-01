@@ -1,0 +1,5 @@
+// Copy this file to Config.xcconfig (gitignored) and fill in your keys.
+// These flow into Info.plist and are read at runtime; production builds should
+// move them into the iOS Keychain (see README — secure storage).
+ANTHROPIC_API_KEY =
+OPENAI_API_KEY =

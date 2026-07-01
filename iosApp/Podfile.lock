@@ -1,0 +1,16 @@
+PODS:
+  - Shared (1.0.0)
+
+DEPENDENCIES:
+  - Shared (from `../shared`)
+
+EXTERNAL SOURCES:
+  Shared:
+    :path: "../shared"
+
+SPEC CHECKSUMS:
+  Shared: 0e24041d33fbc9ac8abdc850ec06b4e5dd5a606f
+
+PODFILE CHECKSUM: f9cf3957de08fcd0431be55b993e803ce4635033
+
+COCOAPODS: 1.16.2

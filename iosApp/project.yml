@@ -1,0 +1,33 @@
+name: iosApp
+options:
+  bundleIdPrefix: coffee.fore.shortlist
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+# Give the xcconfig files a parent group in the project tree; CocoaPods'
+# integrity check rejects a baseConfiguration file reference with no parent.
+fileGroups:
+  - Config-Debug.xcconfig
+  - Config-Release.xcconfig
+  - Config.xcconfig.example
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: iosApp
+    configFiles:
+      Debug: Config-Debug.xcconfig
+      Release: Config-Release.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: coffee.fore.shortlist
+        INFOPLIST_FILE: iosApp/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        DEVELOPMENT_ASSET_PATHS: '"iosApp/Preview Content"'
+        TARGETED_DEVICE_FAMILY: "1,2"

@@ -1,0 +1,8 @@
+// Base config for the Debug build. Committed.
+// 1) Pull in CocoaPods' generated settings (framework/linker search paths for
+//    the Shared KMP framework). Optional include so a pre-`pod install`
+//    checkout still generates.
+#include? "Pods/Target Support Files/Pods-iosApp/Pods-iosApp.debug.xcconfig"
+// 2) Pull in machine-local secrets (gitignored). Optional so a fresh clone
+//    without keys still builds.
+#include? "Config.xcconfig"
