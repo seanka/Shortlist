@@ -4,10 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current State
 
-**Phase 0 (scaffold) is complete and verified building on all three targets.** The KMP project exists with the canonical layout below; everything beyond the scaffold (domain models, DB schema, repositories, UI, etc.) is still To Do. The README remains the source of truth for intended structure and constraints.
+**Phases 0–1 are complete and verified building on all three targets.** The README remains the source of truth for intended structure and constraints. **Next: Phase 2 (repository CRUD).**
 
 - Base package: `coffee.fore.shortlist` (Android app id `coffee.fore.shortlist`, app module namespace `coffee.fore.shortlist.android`).
-- Shared module exposes a smoke-test `sharedModuleGreeting()` + `expect/actual Platform` and a placeholder SQLDelight schema (`Schema.sq`) that generates `ShortlistDatabase`. Phase 1 replaces the placeholder with the real tables.
+- **Phase 0** — canonical KMP scaffold (layout below), smoke-test `sharedModuleGreeting()` + `expect/actual Platform`.
+- **Phase 1** — domain models + real DB schema:
+  - Domain models in `commonMain/.../domain/`: `JobApplication`, `Recruiter`, `FollowUpLog`, `FollowUpRule` + enums `ApplicationStatus`, `ApplicationPlatform`, `FollowUpChannel`, `FollowUpUrgency`. IDs are `String` (UUID), timestamps `Long` epoch-millis.
+  - SQLDelight schema in `commonMain/sqldelight/.../db/` (`Recruiter.sq`, `JobApplication.sq`, `FollowUpLog.sq`, `FollowUpRule.sq`) → generates `ShortlistDatabase`. Enums persisted **by name** via `EnumColumnAdapter`; booleans/counts stored as `INTEGER` (mapped in the Phase 2 repository layer). FKs are declared but not yet enforced (enable `PRAGMA foreign_keys` in the drivers in Phase 2).
+  - `DatabaseDriverFactory` (`expect`/`actual`: `AndroidSqliteDriver` / `NativeSqliteDriver`) + `createShortlistDatabase(driver)` which wires the adapters in one place (used by app and tests).
+  - Round-trip test in `shared/src/androidHostTest/` uses the in-memory JDBC driver (`sqldelight:sqlite-driver`, a host-test-only dep).
 - Dependency versions are centralized in `gradle/libs.versions.toml` (Kotlin 2.4.0, AGP 9.2.0, SQLDelight 2.3.2, Ktor 3.5.0, KMP-NativeCoroutines 1.0.4, kotlinx-serialization 1.9.0, Compose BOM 2026.06.00; `compileSdk`/`targetSdk` 36, `minSdk` 24).
 
 ### Build-config specifics worth knowing
@@ -102,7 +107,9 @@ open iosApp.xcworkspace
 
 - Implement shared logic in `/shared` first, then wire up platform code.
 - Keep shared-module changes and the platform ViewModel changes that consume them in **atomic commits**.
+- **Data strategy: offline-first.** SQLDelight is the on-device store and the single source of truth the UI reads from; a future backend is layered in behind the repository interface (local cache + background sync), never by making the UI depend on the network.
+- **Repository naming:** the **interface** is the plain role name (`ApplicationRepository`) — it reads as the contract on both platforms. **Implementations are named by what backs them, never `Impl`** (e.g. `SqlDelightApplicationRepository`, later `OfflineFirstApplicationRepository`). Avoid a `Protocol` suffix — it's a Swift-only idiom that reads as noise to Kotlin/Android engineers.
 
 ## Development Phases
 
-0 Scaffold + shared module ✅ done → 1 Domain models + SQLDelight schema → 2 Repository CRUD → 3 FollowUpRuleEngine → 4 Native MVP UI (both platforms) → 5 Push notifications → 6 AI via Ktor/AIService → 7 Health report + JD summarizer → 8 Polish + store prep. **Next: Phase 1.**
+0 Scaffold + shared module ✅ → 1 Domain models + SQLDelight schema ✅ → 2 Repository CRUD → 3 FollowUpRuleEngine → 4 Native MVP UI (both platforms) → 5 Push notifications → 6 AI via Ktor/AIService → 7 Health report + JD summarizer → 8 Polish + store prep. **Next: Phase 2.**

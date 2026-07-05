@@ -1,0 +1,26 @@
+CREATE TABLE Recruiter (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    company TEXT NOT NULL,
+    email TEXT,
+    linkedInUrl TEXT,
+    notes TEXT
+);
+
+selectAll:
+SELECT * FROM Recruiter ORDER BY name;
+
+selectById:
+SELECT * FROM Recruiter WHERE id = ?;
+
+insert:
+INSERT INTO Recruiter(id, name, company, email, linkedInUrl, notes)
+VALUES (?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE Recruiter
+SET name = ?, company = ?, email = ?, linkedInUrl = ?, notes = ?
+WHERE id = ?;
+
+deleteById:
+DELETE FROM Recruiter WHERE id = ?;
