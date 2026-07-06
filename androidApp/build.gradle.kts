@@ -7,13 +7,13 @@ plugins {
 }
 
 android {
-    namespace = "coffee.fore.shortlist.android"
+    namespace = "com.shortlist.app.android"
     compileSdk = libs.versions.compileSdk.get().toInt()
     // AGP 9.2 defaults to build-tools 36.0.0; pin to the version installed here.
     buildToolsVersion = "36.1.0"
 
     defaultConfig {
-        applicationId = "coffee.fore.shortlist"
+        applicationId = "com.shortlist.app"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1

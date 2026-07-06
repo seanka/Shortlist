@@ -4,15 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current State
 
-**Phases 0–1 are complete and verified building on all three targets.** The README remains the source of truth for intended structure and constraints. **Next: Phase 2 (repository CRUD).**
+**Phases 0–2 are complete and verified building on all three targets.** The README remains the source of truth for intended structure and constraints. **Next: Phase 3 (FollowUpRuleEngine).**
 
-- Base package: `coffee.fore.shortlist` (Android app id `coffee.fore.shortlist`, app module namespace `coffee.fore.shortlist.android`).
+- Base package: `com.shortlist.app` (Android app id `com.shortlist.app`, app module namespace `com.shortlist.app.android`).
 - **Phase 0** — canonical KMP scaffold (layout below), smoke-test `sharedModuleGreeting()` + `expect/actual Platform`.
 - **Phase 1** — domain models + real DB schema:
   - Domain models in `commonMain/.../domain/`: `JobApplication`, `Recruiter`, `FollowUpLog`, `FollowUpRule` + enums `ApplicationStatus`, `ApplicationPlatform`, `FollowUpChannel`, `FollowUpUrgency`. IDs are `String` (UUID), timestamps `Long` epoch-millis.
-  - SQLDelight schema in `commonMain/sqldelight/.../db/` (`Recruiter.sq`, `JobApplication.sq`, `FollowUpLog.sq`, `FollowUpRule.sq`) → generates `ShortlistDatabase`. Enums persisted **by name** via `EnumColumnAdapter`; booleans/counts stored as `INTEGER` (mapped in the Phase 2 repository layer). FKs are declared but not yet enforced (enable `PRAGMA foreign_keys` in the drivers in Phase 2).
+  - SQLDelight schema in `commonMain/sqldelight/.../db/` (`Recruiter.sq`, `JobApplication.sq`, `FollowUpLog.sq`, `FollowUpRule.sq`) → generates `ShortlistDatabase`. Enums persisted **by name** via `EnumColumnAdapter`; booleans/counts stored as `INTEGER` (mapped in the repository layer).
   - `DatabaseDriverFactory` (`expect`/`actual`: `AndroidSqliteDriver` / `NativeSqliteDriver`) + `createShortlistDatabase(driver)` which wires the adapters in one place (used by app and tests).
   - Round-trip test in `shared/src/androidHostTest/` uses the in-memory JDBC driver (`sqldelight:sqlite-driver`, a host-test-only dep).
+- **Phase 2** — repository CRUD in `commonMain/.../repository/`:
+  - Interfaces `ApplicationRepository`, `RecruiterRepository`, `FollowUpRepository` (the last covers both `FollowUpLog` and `FollowUpRule`); impls `SqlDelight*Repository` take `ShortlistDatabase` (+ optional `CoroutineContext`, default `ioDispatcher`). `observe*` return `Flow` via `asFlow().mapToList(...)`; one-shot ops are `suspend` + `withContext`. Domain↔row mapping (incl. `Long`↔`Int`/`Boolean`) is centralized in `SqlDelightMappers.kt`.
+  - `expect val ioDispatcher` (repository package) = `Dispatchers.IO` per platform — `Dispatchers.IO` is not visible from common code (on native it's only an extension property), so common code must use this instead.
+  - **FK enforcement is on** in both drivers: Android via `AndroidSqliteDriver.Callback.onOpen` → `setForeignKeyConstraintsEnabled(true)`; iOS via `NativeSqliteDriver(onConfiguration)` → `foreignKeyConstraints = true`; host tests via `PRAGMA foreign_keys=ON` in the shared `createTestDatabase()` helper. Recruiter delete → application `recruiterId` SET NULL; application delete → its logs CASCADE (both covered by tests).
 - Dependency versions are centralized in `gradle/libs.versions.toml` (Kotlin 2.4.0, AGP 9.2.0, SQLDelight 2.3.2, Ktor 3.5.0, KMP-NativeCoroutines 1.0.4, kotlinx-serialization 1.9.0, Compose BOM 2026.06.00; `compileSdk`/`targetSdk` 36, `minSdk` 24).
 
 ### Build-config specifics worth knowing
@@ -112,4 +116,4 @@ open iosApp.xcworkspace
 
 ## Development Phases
 
-0 Scaffold + shared module ✅ → 1 Domain models + SQLDelight schema ✅ → 2 Repository CRUD → 3 FollowUpRuleEngine → 4 Native MVP UI (both platforms) → 5 Push notifications → 6 AI via Ktor/AIService → 7 Health report + JD summarizer → 8 Polish + store prep. **Next: Phase 2.**
+0 Scaffold + shared module ✅ → 1 Domain models + SQLDelight schema ✅ → 2 Repository CRUD ✅ → 3 FollowUpRuleEngine → 4 Native MVP UI (both platforms) → 5 Push notifications → 6 AI via Ktor/AIService → 7 Health report + JD summarizer → 8 Polish + store prep. **Next: Phase 3.**

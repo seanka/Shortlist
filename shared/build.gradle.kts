@@ -18,7 +18,7 @@ kotlin {
 
     // Android target (new AGP 9 Kotlin Multiplatform library plugin DSL).
     android {
-        namespace = "coffee.fore.shortlist"
+        namespace = "com.shortlist.app"
         compileSdk = libs.versions.compileSdk.get().toInt()
         minSdk = libs.versions.minSdk.get().toInt()
 
@@ -82,7 +82,7 @@ kotlin {
 sqldelight {
     databases {
         create("ShortlistDatabase") {
-            packageName.set("coffee.fore.shortlist.db")
+            packageName.set("com.shortlist.app.db")
         }
     }
 }
